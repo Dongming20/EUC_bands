@@ -1,0 +1,20 @@
+# Fortran build products
+src/*.o
+src/*.mod
+src/*.smod
+
+# Do not publish auxiliary C/C++, CSV, or shell sources from src/
+src/*.c
+src/*.cc
+src/*.cpp
+src/*.cxx
+src/*.h
+src/*.hh
+src/*.hpp
+src/*.hxx
+src/*.csv
+src/*.sh
+
+# Local executables and test artifacts in src/
+src/omp_fdtd_bandwidth_test
+src/test
