@@ -1,28 +1,45 @@
+!!!!!!!!!!!!!!!!!!!!!!!!
+! Settings used by euc_preprocessing
+!!!!!!!!!!!!!!!!!!!!!!!!
+
 CELL_PARAMETERS (angstrom)
   0.000000000   1.783500000   1.783500000
   1.783500000   0.000000000   1.783500000
   1.783500000   1.783500000   0.000000000
 
-SUPERCELL_LAYERS
-  1   1   1
-
 ATOMIC_POSITIONS (angstrom)
  C    0.000000000   0.000000000   0.000000000
  C    0.891750000   0.891750000   0.891750000
- 
+
+SUPERCELL_LAYERS
+  1   1   1
+
+
+
+DO_PASSIVATION = .true.
+
 IDEAL_COORDINATION
  C   4
 
 PASSIVATION_RULES
  C   H   1.09
- 
+
+
+
 BOUNDARY_MESH_GRID
   11   11   11
 
-DO_PASSIVATION = .true.
+N_gauss='default'
+
+
+
+
+!!!!!!!!!!!!!!!!!!!!!!!!
+! Settings used by euc_postprocessing
+!!!!!!!!!!!!!!!!!!!!!!!!
 
 dgr_fem='p2'
-N_gauss='default'
+
 feast_M0=10
 feast_Emin=-12.0d0
 feast_Emax=0.0d0

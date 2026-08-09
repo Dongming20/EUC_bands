@@ -1,20 +1,80 @@
+!!!!!!!!!!!!!!!!!!!!!!!!
+! Settings used by euc_preprocessing
+!!!!!!!!!!!!!!!!!!!!!!!!
+! Defines the three primitive-cell lattice vectors in angstrom. Used to generate
+! the .xyz cluster and unit-cell mesh (.poly, .node, .ele, .edge, .face, and .vtk).
 CELL_PARAMETERS (angstrom)
   1.233645500   2.136736645   0.000000000
-  1.233645500   -2.136736645   0.000000000
+  -1.233645500  2.136736645   0.000000000
   0.000000000   0.000000000  12.000000000
 
+! Defines atom symbols and Cartesian coordinates in the primitive cell, in angstrom.
+! Used to generate the .xyz cluster and unit-cell mesh.
+ATOMIC_POSITIONS (angstrom)
+  C  1.233645500   0.712245637    0.000000000
+  C  1.233645500   -0.712245637   0.000000000
+
+! Sets the number of unit-cell layers along the first, second, and third
+! lattice vectors when generating the .xyz cluster.
+! Options: three non-negative integers. Use 0 when no unit-cell copies are needed
+! along a direction; for example, 1 1 0 for graphene.
 SUPERCELL_LAYERS
   1   1   0
 
-ATOMIC_POSITIONS (angstrom)
-  C  0.000000000   0.000000000   0.000000000
-  C  0.000000000   1.424491000   0.000000000
 
+
+! Enables or disables passivation of dangling bonds in the generated Supercell, if there are.
+! Options: .true. applies the rules below; .false. leaves dangling bonds unpassivated.
+DO_PASSIVATION = .true.
+
+! Defines the expected nearest-neighbor coordination for each host element. This is
+! used to identify dangling bonds in the generated .xyz cluster.
+! Options: one or more lines in the form "HostSymbol coordination", where
+! coordination is a positive integer; for example, C 3.
 IDEAL_COORDINATION
  C   3
 
+! Defines the passivant and bond length for each host element when passivation is enabled.
+! Options: one or more lines in the form "HostSymbol PassivantSymbol bond_length",
+! where bond_length is in angstrom; for example, C H 1.09.
 PASSIVATION_RULES
  C   H   1.09
  
- BOUNDARY_MESH_GRID
+
+
+! Sets the boundary mesh divisions along the three lattice vectors for the unit-cell mesh.
+! Options: three positive integers; 9 to 19 is a typical starting range.
+BOUNDARY_MESH_GRID
   13   13   13
+
+! Selects the quadrature rule used to generate the .pxyz file.
+! Options (advanced): 'default' or a supported numeric quadrature rule.
+N_gauss='default'
+
+
+
+
+!!!!!!!!!!!!!!!!!!!!!!!!
+! Settings used by euc_postprocessing
+!!!!!!!!!!!!!!!!!!!!!!!!
+! finite-element shape-function polynomial degree.
+! Options: 'p2' or 'p3'
+dgr_fem='p2'
+
+! Defines the eigenvalue interval to search, in atomic units.
+! Set the estimated number of eigenvalues in this interval.
+! (typically, >1.5x actual number of eigenvalues)
+! For example, there are two C atoms in graphene unit-cell, which has 6 occupied orbitals,
+! then feast_M0=6*1.5=9
+feast_Emin=-11.0
+feast_Emax=0.0
+feast_M0=9
+
+
+! Defines the reciprocal-space path for the band structure in crystal coordinates.
+K_POINTS crystal_b
+4
+  0.000000000  0.000000000  0.000000000  6  ! Gamma
+  0.500000000  0.000000000  0.000000000  3  ! M
+  0.666666667  0.333333333  0.000000000  6  ! K
+  0.000000000  0.000000000  0.000000000  1  ! Gamma (end)
