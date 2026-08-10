@@ -78,7 +78,7 @@ mpirun -np 4 ./bin/euc_postprocessing \
 Postprocessing writes band energies to standard output and writes `${prefix}_bands.dat` on MPI rank 0. Each data row begins with a k-point index, followed by the converged band energies for that k-point in Hartree, ordered by band index. Capture standard output when needed:
 
 ```bash
-mpirun -np 4 ./bin/euc_postprocessing "$prefix" potential.dat > bands.out
+mpirun -np 4 ./bin/euc_postprocessing "$prefix" /path/to/effective_potential_values.dat > bands.out
 ```
 
 
