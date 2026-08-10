@@ -17,6 +17,7 @@ program euc_postprocessing
     ! character(len=:), allocatable :: file_id2,nb_unitcell_string,nbat_in_unitcell_string
 
     character(len=:), allocatable :: bandsinput_filename,pxyz_interpolated_filename
+    character(len=:), allocatable :: bands_output_filename
 
     ! parameters required by read input file
     double precision :: cell(3,3)
@@ -96,6 +97,8 @@ program euc_postprocessing
     allocate(character(len=150) :: pxyz_interpolated_filename)
     call get_command_argument(1,bandsinput_filename,clen,stat) ! name of the unitcell file
     call get_command_argument(2,pxyz_interpolated_filename,clen,stat) ! name of the unitcell file
+
+    bands_output_filename = trim(bandsinput_filename)//'_bands.dat'
 
 
     call read_bands_input(bandsinput_filename, cell, layers, mesh_grid, nat, symbols, pos, DO_PASSIVATION, &
@@ -240,7 +243,8 @@ program euc_postprocessing
     call compute_bands(Nnn_prime, Nee, Nlocal, Nquadrature, Nk, kx, ky, kz, &
                    feast_M0, feast_Emin, feast_Emax, &
                    H_prime, S_prime, IA_pbc, JA_pbc, &
-                   ele_pbc, ele_pbc_prime, dgr_fem, E_bands, 1)
+                   ele_pbc, ele_pbc_prime, dgr_fem, E_bands, 1, &
+                   bands_output_filename)
     
 
 

@@ -705,7 +705,7 @@ module postprocessing_x
     subroutine compute_bands(Nnn_prime, Nee, Nlocal, Nquadrature, Nk, kx, ky, kz, &
         feast_M0, feast_Emin, feast_Emax, &
         H_prime, S_prime, IA_pbc, JA_pbc, &
-        ele_pbc, ele_pbc_prime, dgr_fem, E_bands, nL0)
+        ele_pbc, ele_pbc_prime, dgr_fem, E_bands, nL0, bands_output_filename)
 
         ! use mpi
 
@@ -723,6 +723,7 @@ module postprocessing_x
         integer, intent(in) :: ele_pbc(Nee,Nlocal), ele_pbc_prime(Nee,Nlocal)
         character(len=*), intent(in) :: dgr_fem
         integer, intent(in) :: nL0
+        character(len=*), intent(in) :: bands_output_filename
 
         ! -----------------------------
         ! Output
@@ -762,6 +763,8 @@ module postprocessing_x
         integer :: idk, key
         integer :: L12_COMM_WORLD, rank12, nb_procs12
         integer :: nL3
+        integer :: output_unit, output_status
+        integer, allocatable :: bands_per_k(:)
 
         call MPI_COMM_SIZE(MPI_COMM_WORLD, nb_procs, code)
         call MPI_COMM_RANK(MPI_COMM_WORLD, rank, code)
@@ -795,9 +798,11 @@ module postprocessing_x
         allocate(psi_complex(Nnn_prime, feast_M0))
         allocate(res(feast_M0))
         allocate(E_bands(feast_M0, Nk))
+        allocate(bands_per_k(Nk))
 
         S_prime_complex = cmplx(S_prime, 0.0d0, kind=kind(1.0d0))
         E_bands = 0.0d0
+        bands_per_k = 0
 
         ! pfeastinit's third argument is an input/output argument.
         ! Do not pass the literal constant 1.
@@ -931,6 +936,7 @@ module postprocessing_x
                 ! Critical: only one process in the subgroup contributes.
                 if (rank12 == 0 .and. M00 > 0) then
                     E_bands(1:M00, k) = E(1:M00)
+                    bands_per_k(k) = M00
                 end if
 
                 if (rank12==0) print *,'k-points index',k
@@ -960,6 +966,36 @@ module postprocessing_x
         call MPI_ALLREDUCE(MPI_IN_PLACE, E_bands, feast_M0*Nk,          &
                         MPI_DOUBLE_PRECISION, MPI_SUM,               &
                         MPI_COMM_WORLD, code)
+
+        call MPI_ALLREDUCE(MPI_IN_PLACE, bands_per_k, Nk, MPI_INTEGER, &
+                        MPI_SUM, MPI_COMM_WORLD, code)
+
+        if (rank == 0) then
+            open(newunit=output_unit, file=trim(bands_output_filename), &
+                status='replace', action='write', iostat=output_status)
+
+            if (output_status /= 0) then
+                write(*,'(A,1X,A)') 'ERROR: cannot open band output file:', &
+                    trim(bands_output_filename)
+                call MPI_ABORT(MPI_COMM_WORLD, 3, code)
+            end if
+
+            write(output_unit,'(A)') &
+                '# k_index band_energy_1_hartree band_energy_2_hartree ...'
+
+            do k = 1, Nk
+                if (bands_per_k(k) > 0) then
+                    write(output_unit,'(I0,*(1X,ES24.16))') k, &
+                        (E_bands(i,k), i = 1, bands_per_k(k))
+                else
+                    write(output_unit,'(I0)') k
+                end if
+            end do
+
+            close(output_unit)
+            write(*,'(A,1X,A)') 'Wrote band data to', &
+                trim(bands_output_filename)
+        end if
 
         call MPI_COMM_FREE(L12_COMM_WORLD, code)
 
