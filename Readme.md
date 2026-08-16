@@ -138,9 +138,9 @@ N_gauss = 'default'
 !!!!!!!!!!!!!!!!!!!!!!!!
 dgr_fem = 'p2'
 
-feast_M0 = 18
-feast_Emin = -12.0d0
-feast_Emax = 0.0d0
+feast_M0 = search_subspace_size
+feast_Emin = energy_lower_bound
+feast_Emax = energy_upper_bound
 
 K_POINTS (crystal_b)
 number_of_path_nodes

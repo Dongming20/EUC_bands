@@ -59,7 +59,7 @@ N_gauss='default'
 !!!!!!!!!!!!!!!!!!!!!!!!
 ! finite-element shape-function polynomial degree.
 ! Options: 'p2' or 'p3'
-dgr_fem='p2'
+dgr_fem='p3'
 
 ! Defines the eigenvalue interval to search, in atomic units.
 ! Set the estimated number of eigenvalues in this interval.
