@@ -16,7 +16,7 @@ program euc_postprocessing
     ! character(len=:), allocatable :: file_id,file_name,charI,name,name_unitcell,dgr_fem,line,meanfield,gw_sigma,bse
     ! character(len=:), allocatable :: file_id2,nb_unitcell_string,nbat_in_unitcell_string
 
-    character(len=:), allocatable :: bandsinput_filename,pxyz_interpolated_filename
+    character(len=:), allocatable :: bandsinput_filename,pxyz_interpolated_filename,psi_filename
     character(len=:), allocatable :: bands_output_filename
 
     ! parameters required by read input file
@@ -25,7 +25,7 @@ program euc_postprocessing
     integer :: nat
     character(len=2), allocatable :: symbols(:)
     double precision, allocatable :: pos(:,:)
-    logical :: DO_PASSIVATION
+    logical :: DO_PASSIVATION, NONLOCAL
 
     character(len=16) :: dgr_fem, N_gauss
     integer :: feast_M0
@@ -85,24 +85,34 @@ program euc_postprocessing
 
     
 
-    !!!!! Can read up to 1 argument command line
+    !!!!! Command arguments: input prefix, local potential file, and optional wavefunction filename prefix
     iarg = command_argument_count()
 
-    if (iarg/=2) then
-        print *,'*** only 2 argument possible'
+    if (iarg < 2 .or. iarg > 3) then
+        print *,'*** expected 2 arguments, or 3 when NONLOCAL=.true.'
         stop
     end if
 
     allocate(character(len=50) :: bandsinput_filename)
     allocate(character(len=150) :: pxyz_interpolated_filename)
+    allocate(character(len=150) :: psi_filename)
     call get_command_argument(1,bandsinput_filename,clen,stat) ! name of the unitcell file
     call get_command_argument(2,pxyz_interpolated_filename,clen,stat) ! name of the unitcell file
+    psi_filename = ''
+    if (iarg == 3) then
+        call get_command_argument(3,psi_filename,clen,stat) ! common filename for wavefunction files
+    end if
 
     bands_output_filename = trim(bandsinput_filename)//'_bands.dat'
 
 
     call read_bands_input(bandsinput_filename, cell, layers, mesh_grid, nat, symbols, pos, DO_PASSIVATION, &
-                        dgr_fem, N_gauss, feast_M0, feast_Emin, feast_Emax)
+                        dgr_fem, N_gauss, feast_M0, feast_Emin, feast_Emax, nonlocal_exchange=NONLOCAL)
+
+    if (NONLOCAL .and. iarg /= 3) then
+        print *,'*** NONLOCAL=.true. requires a third argument with the wavefunction filename prefix'
+        stop
+    end if
 
     ! print *,dgr_fem
     ! print *,N_gauss

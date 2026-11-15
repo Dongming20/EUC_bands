@@ -75,6 +75,15 @@ mpirun -np 4 ./bin/euc_postprocessing \
   /path/to/effective_potential_values.dat
 ```
 
+For a future nonlocal-exchange calculation, set `NONLOCAL = .true.` in `${prefix}.bands.in` and provide a third argument containing the common wavefunction filename prefix:
+
+```bash
+mpirun -np 4 ./bin/euc_postprocessing \
+  "$prefix" \
+  /path/to/effective_potential_values.dat \
+  /path/to/wavefunction_prefix
+```
+
 Postprocessing writes band energies to standard output and writes `${prefix}_bands.dat` on MPI rank 0. Each data row begins with a k-point index, followed by the converged band energies for that k-point in Hartree, ordered by band index. Capture standard output when needed:
 
 ```bash
@@ -87,8 +96,9 @@ mpirun -np 4 ./bin/euc_postprocessing "$prefix" /path/to/effective_potential_val
 Postprocessing automatically reads `${prefix}.bands.in` and the unit-cell mesh files (`${prefix}_unitcell.1.node`, `${prefix}_unitcell.1.ele`, `${prefix}_unitcell.1.edge`, and `${prefix}_unitcell.1.face`) using its first argument, `${prefix}`. It requires one additional input:
 
 - An effective-potential file containing one scalar value in atomic units for each coordinate in `${prefix}_unitcell.pxyz`, in the same order as the `.pxyz` file.
+- When `NONLOCAL = .true.`, a third command-line argument containing the common filename prefix for the supercell wavefunction files. This filename is currently retained by postprocessing for the forthcoming nonlocal-exchange implementation; the files are not read yet.
 
-To create the effective-potential file, perform a density-functional-theory self-consistent-field (DFT-SCF) calculation on the `${prefix}_cluster.xyz` structure, then evaluate the converged effective Kohn-Sham potential at the coordinates in `${prefix}_unitcell.pxyz`. Write the resulting local potential, in atomic units, as one value per line. The reference file [simulations/graphene/graphene_unitcell_pyscf.vks](simulations/graphene/graphene_unitcell_pyscf.vks) was generated with PySCF. This potential file is the second argument to postprocessing, and it must contain one value for every mesh element and selected quadrature point. (The current version supports local potentials only; nonlocal Hartree-Fock-type potentials will be supported soon.)
+To create the effective-potential file, perform a density-functional-theory self-consistent-field (DFT-SCF) calculation on the `${prefix}_cluster.xyz` structure, then evaluate the converged effective Kohn-Sham potential at the coordinates in `${prefix}_unitcell.pxyz`. Write the resulting local potential, in atomic units, as one value per line. The reference file [simulations/graphene/graphene_unitcell_pyscf.vks](simulations/graphene/graphene_unitcell_pyscf.vks) was generated with PySCF. This potential file is the second argument to postprocessing, and it must contain one value for every mesh element and selected quadrature point. The current band calculation still supports local potentials only; the `NONLOCAL` setting and third argument prepare the interface for the nonlocal Hartree-Fock-type implementation.
 
 P.S.: The generated `${prefix}_cluster.xyz` is supplied to the external effective-potential calculation; postprocessing does not read it directly. The built-in passivation workflow in `euc_preprocessing` has been tested only for unit cells with one host species. For systems with multiple host species, one can use preprocessing to generate an unpassivated supercell by setting `DO_PASSIVATION = .false.`, along with the unit-cell mesh and `.pxyz` file. Then construct and passivate the supercell independently, and use the resulting custom `.xyz` file for the potential calculation.
 
@@ -132,6 +142,8 @@ BOUNDARY_MESH_GRID
 
 N_gauss = 'default'
 
+NONLOCAL = .false.
+
 
 !!!!!!!!!!!!!!!!!!!!!!!!
 ! Settings used by euc_postprocessing
@@ -158,8 +170,9 @@ number_of_path_nodes
 6. **`PASSIVATION_RULES`**: Host/passivant pairs and their bond lengths. Provide this section when passivation is enabled; for example, `C H 1.09` passivates carbon dangling bonds with hydrogen at 1.09 angstrom.
 7. **`BOUNDARY_MESH_GRID`**: Number of boundary intervals in the tilted unit-cell box along its three lattice directions. Increasing these values refines the mesh and usually improves accuracy at greater computational cost.
 8. **`dgr_fem` and `N_gauss`**: Finite-element polynomial degree and quadrature rule. `dgr_fem` currently supports `'p2'` and `'p3'`; `N_gauss='default'` selects the default 11-point tetrahedral quadrature. A numeric quadrature rule can also be supplied where supported by the code.
-9. **`feast_M0`, `feast_Emin`, and `feast_Emax`**: FEAST subspace size and the energy interval to search. Set `feast_M0` high enough to contain all eigenvalues expected in `[feast_Emin, feast_Emax]`.
-10. **`K_POINTS (crystal_b)`**: A Quantum ESPRESSO-style k-space path. Each node specifies fractional reciprocal coordinates and the number of interpolated points to the following node.
+9. **`NONLOCAL`**: Enables the nonlocal-exchange input interface. It defaults to `.false.`. When `.true.`, `euc_postprocessing` requires a third command-line wavefunction filename-prefix argument; calculation from those files is not implemented yet.
+10. **`feast_M0`, `feast_Emin`, and `feast_Emax`**: FEAST subspace size and the energy interval to search. Set `feast_M0` high enough to contain all eigenvalues expected in `[feast_Emin, feast_Emax]`.
+11. **`K_POINTS (crystal_b)`**: A Quantum ESPRESSO-style k-space path. Each node specifies fractional reciprocal coordinates and the number of interpolated points to the following node.
 
 The parser recognizes comments and ignores blank lines. `CELL_PARAMETERS`, `ATOMIC_POSITIONS`, `SUPERCELL_LAYERS`, and `BOUNDARY_MESH_GRID` are mandatory. The remaining controls have defaults in the source, but they should be specified explicitly for reproducible calculations.
 

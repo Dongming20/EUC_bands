@@ -17,7 +17,7 @@ module preprocessing_x
   subroutine read_bands_input(filename, cell, layers, mesh_grid, nat, symbols, pos, &
       do_passivation, &
       dgr_fem, N_gauss, feast_M0, feast_Emin, feast_Emax, &
-      k_mode, nk_path_nodes, k_path_xyz, k_path_npts)
+      k_mode, nk_path_nodes, k_path_xyz, k_path_npts, nonlocal_exchange)
   
       implicit none
     
@@ -40,6 +40,7 @@ module preprocessing_x
       integer, intent(out), optional :: nk_path_nodes
       double precision, allocatable, intent(out), optional :: k_path_xyz(:,:)
       integer, allocatable, intent(out), optional :: k_path_npts(:)
+      logical, intent(out), optional :: nonlocal_exchange
     
       integer :: ios, unit
       integer :: i, count_atoms
@@ -48,7 +49,7 @@ module preprocessing_x
       logical :: found_cell, found_layers, found_atoms, found_mesh_grid
       logical :: found_kpoints
     
-      logical :: do_passivation_loc
+      logical :: do_passivation_loc, nonlocal_exchange_loc
     
       character(len=32) :: dgr_fem_loc, N_gauss_loc
       integer :: feast_M0_loc
@@ -65,6 +66,7 @@ module preprocessing_x
       mesh_grid = 0
     
       do_passivation_loc = .true.
+      nonlocal_exchange_loc = .false.
     
       dgr_fem_loc    = 'p2'
       N_gauss_loc    = 'default'
@@ -108,6 +110,7 @@ module preprocessing_x
     
         ! scalar optional parameters
         call try_read_logical_param(line_clean, 'DO_PASSIVATION', do_passivation_loc)
+        call try_read_logical_param(line_clean, 'NONLOCAL', nonlocal_exchange_loc)
         call try_read_string_param(line_clean, 'dgr_fem', dgr_fem_loc)
         call try_read_string_param(line_clean, 'N_gauss', N_gauss_loc)
         call try_read_int_param   (line_clean, 'feast_M0', feast_M0_loc)
@@ -185,7 +188,8 @@ module preprocessing_x
     
         else if (index(line_clean, 'IDEAL_COORDINATION') == 1 .or. &
                 index(line_clean, 'PASSIVATION_RULES') == 1 .or. &
-                index(line_clean, 'DO_PASSIVATION') == 1) then
+          index(line_clean, 'DO_PASSIVATION') == 1 .or. &
+          index(line_clean, 'NONLOCAL') == 1) then
           in_atoms = .false.
     
         else if (in_atoms) then
@@ -258,7 +262,8 @@ module preprocessing_x
             index(line_clean, 'N_gauss') == 1 .or. &
             index(line_clean, 'feast_M0') == 1 .or. &
             index(line_clean, 'feast_Emin') == 1 .or. &
-            index(line_clean, 'feast_Emax') == 1) then
+            index(line_clean, 'feast_Emax') == 1 .or. &
+            index(line_clean, 'NONLOCAL') == 1) then
           in_atoms = .false.
         end if
     
@@ -283,6 +288,7 @@ module preprocessing_x
       ! Copy optional outputs
       ! ============================================================
       if (present(do_passivation)) do_passivation = do_passivation_loc
+      if (present(nonlocal_exchange)) nonlocal_exchange = nonlocal_exchange_loc
     
       if (present(dgr_fem))    dgr_fem    = trim(dgr_fem_loc)
       if (present(N_gauss))    N_gauss    = trim(N_gauss_loc)

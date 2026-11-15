@@ -54,6 +54,10 @@ N_gauss='default'
 
 
 
+NONLOCAL = .false. ! .true.
+
+
+
 !!!!!!!!!!!!!!!!!!!!!!!!
 ! Settings used by euc_postprocessing
 !!!!!!!!!!!!!!!!!!!!!!!!
